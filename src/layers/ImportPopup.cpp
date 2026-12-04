@@ -231,7 +231,7 @@ void ImportPopup::onFilePicked(file::PickResult result) {
         return;
     }
 
-    this->m_filename = path->filename().string;
+    this->m_filename = path->filename().string();
 
     if (!path->string().ends_with(".json")) {
         return Notification::create(
