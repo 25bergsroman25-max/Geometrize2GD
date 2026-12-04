@@ -23,7 +23,6 @@ ImportPopup* ImportPopup::create(CCPoint selectedObjectPos) {
     return ret;
 }
 
-// Setups the layer
 bool ImportPopup::init(CCPoint selectedObjectPos) {
     if (!Popup::init(this->m_popupSize.width, this->m_popupSize.height)) return false;
 
@@ -114,9 +113,13 @@ bool ImportPopup::init(CCPoint selectedObjectPos) {
     this->m_drawScaleInput->setString("1");
     this->m_drawScaleInput->setID("draw-input");
     this->m_drawScaleInput->setPosition({this->m_popupSize.width / 2 + 65.f, this->m_popupSize.height / 2 - 15.f});
-    this->m_drawScaleInput->getInputNode()->setLabelPlaceholderScale(0.5);
-    this->m_drawScaleInput->getInputNode()->setMaxLabelScale(0.6);
-    this->m_drawScaleInput->setDelegate(static_cast<TextInputDelegate*>(this));
+    this->m_drawScaleInput->setCallback([this](std::string const& text) {
+        auto num = utils::numFromString<float>(text);
+        if (num.isErr()) return;
+        auto numUn = num.unwrap();
+        if (numUn <= 0) return;
+        this->m_drawScale = numUn;
+    });
 
     this->m_zLayerInput = TextInput::create(50.f, "Int", "bigFont.fnt");
     this->m_zLayerInput->setCommonFilter(CommonFilter::Int);
@@ -124,9 +127,11 @@ bool ImportPopup::init(CCPoint selectedObjectPos) {
     this->m_zLayerInput->setString("0");
     this->m_zLayerInput->setID("zlayer-input");
     this->m_zLayerInput->setPosition({this->m_popupSize.width / 2 - 65.f, this->m_popupSize.height / 2 - 15.f});
-    this->m_zLayerInput->getInputNode()->setLabelPlaceholderScale(0.6);
-    this->m_zLayerInput->getInputNode()->setMaxLabelScale(0.6);
-    this->m_zLayerInput->setDelegate(static_cast<TextInputDelegate*>(this));
+    this->m_zLayerInput->setCallback([this](std::string const& text) {
+        auto num = utils::numFromString<int>(text);
+        if (num.isErr()) return;
+        this->m_zOrderOffset = num.unwrap();
+    });
 
     this->m_parsedView->addChild(this->m_fileLabel);
     this->m_parsedView->addChild(this->m_countLabel);
@@ -186,7 +191,6 @@ void ImportPopup::onHelp(CCObject*) {
 }
 
 void ImportPopup::importJSON(CCObject*) {
-    // Setting file pick options
     file::FilePickOptions::Filter json_file = {
         .description = "Geometrize JSON Output",
         .files = {"*.json"}
@@ -215,7 +219,6 @@ void ImportPopup::onFilePicked(file::PickResult result) {
         this->m_allowedExit = true;
     });
 
-    // Checks does Result is empty or not
     if (result.isErr()) {
         return Notification::create(
             fmt::format("Failed to open the file. Error: {}", result.err()),
@@ -228,7 +231,7 @@ void ImportPopup::onFilePicked(file::PickResult result) {
         return;
     }
 
-    this->m_filename = path->filename().string();
+    this->m_filename = path->filename().string;
 
     if (!path->string().ends_with(".json")) {
         return Notification::create(
@@ -266,7 +269,7 @@ void ImportPopup::onFilePicked(file::PickResult result) {
     );
 }
 
-arc::Future<std::optional<core::json2gdo::ParseResult>> ImportPopup::parseJSON(std::filesystem::path path, core::json2gdo::ParseOptions options) {
+arc::Future<std::optional<core::json2gdo::ParseResult>> ImportPopup::parseJSON(asp::fs::Path path, core::json2gdo::ParseOptions options) {
     auto handle = async::runtime().spawnBlocking<Result<matjson::Value>>([path]() {
         return geode::utils::file::readJson(path);
     });
@@ -342,7 +345,6 @@ void ImportPopup::onJSONParsed(std::optional<core::json2gdo::ParseResult> result
     )->show();
 }
 
-// Checks does object count is bigger than 5k. If so, it shows a warning
 void ImportPopup::checkAlert(CCObject*) {
     if (this->m_objsCount < 5000) {
         return this->place();
@@ -360,9 +362,7 @@ void ImportPopup::checkAlert(CCObject*) {
     );
 }
 
-// Places the objects inside GD Editor
 void ImportPopup::place() {
-    // Checking does it has parsed any objects
     if (this->m_objsString.empty()) {
         Notification::create(
             "No objects added.",
@@ -371,58 +371,24 @@ void ImportPopup::place() {
         return this->onClose(nullptr);
     }
 
-    // Getting both LevelEditorLayer and EditorUI
     auto activeEditorLayer = LevelEditorLayer::get();
     auto activeEditorUI = activeEditorLayer->m_editorUI;
 
-    // Deleting selected objects
     activeEditorUI->onDeleteSelected(nullptr);
 
-    // Create objects from string and flip Y-axis
     auto objectsArray = activeEditorLayer->createObjectsFromString(this->m_objsString.c_str(), true, true);
     activeEditorUI->flipObjectsY(objectsArray);
 
-    // Add to undo stack and select objects
     activeEditorLayer->m_undoObjects->addObject(UndoObject::createWithArray(objectsArray, UndoCommand::Paste));
     activeEditorUI->selectObjects(objectsArray, true);
 
-    // Update UI and notify user
     activeEditorUI->updateButtons();
     Notification::create(
         "Successfully converted to gd objects!",
         NotificationIcon::Success
     )->show();
 
-    // Closing the popup
     this->keyBackClicked();
-}
-
-// Checks the value inside inputs to avoid unwanted crashes
-void ImportPopup::textChanged(CCTextInputNode *p0) {
-    if (p0 == this->m_drawScaleInput->getInputNode()) {
-        auto num = utils::numFromString<float>(p0->getString());
-        if (num.isErr()) {
-            return p0->setLabelNormalColor(ccc3(255,0,0));
-        }
-
-        auto numUn = num.unwrap();
-        if (numUn <= 0) {
-            return p0->setLabelNormalColor(ccc3(255,0,0));
-        }
-
-        p0->setLabelNormalColor(ccc3(255,255,255));
-        this->m_drawScale = numUn;
-    } else if (p0 == this->m_zLayerInput->getInputNode()) {
-        auto num = utils::numFromString<int>(p0->getString());
-
-        if (num.isErr()) {
-            return p0->setLabelNormalColor(ccc3(255,0,0));
-        }
-
-        auto numUn = num.unwrap();
-        p0->setLabelNormalColor(ccc3(255,255,255));
-        this->m_zOrderOffset = numUn;
-    }
 }
 
 void ImportPopup::keyBackClicked() {
