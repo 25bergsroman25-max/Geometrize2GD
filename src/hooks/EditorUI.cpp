@@ -41,18 +41,47 @@ class $modify(MyEditorUI, EditorUI) {
     }
 
     void createMoveMenu() {
+        // Create original editor menu first
         EditorUI::createMoveMenu();
 
-        if (!m_editButtonBar) {
-            log::error("Geometrize2GD: m_editButtonBar is null");
+        // Check EditButtonBar
+        auto* buttonBar = m_editButtonBar;
+
+        if (!buttonBar) {
+            log::error("Geometrize2GD: EditButtonBar is null");
             return;
         }
 
-        if (!m_editButtonBar->m_buttonArray) {
-            log::error("Geometrize2GD: m_buttonArray is null");
+        // Check button array
+        auto* buttonArray = buttonBar->m_buttonArray;
+
+        if (!buttonArray) {
+            log::error("Geometrize2GD: Button array is null");
             return;
         }
 
+        // Get grid dimensions
+        auto* gm = GameManager::sharedState();
+
+        if (!gm) {
+            log::error("Geometrize2GD: GameManager is null");
+            return;
+        }
+
+        int rows = gm->getIntGameVariable("0049");
+        int columns = gm->getIntGameVariable("0050");
+
+        // Prevent invalid grid dimensions
+        if (rows <= 0 || columns <= 0) {
+            log::error(
+                "Geometrize2GD: Invalid EditButtonBar dimensions: {}x{}",
+                rows,
+                columns
+            );
+            return;
+        }
+
+        // Create Geometrize2GD button
         auto* btn = this->getSpriteButton(
             "geometrize2gd.png"_spr,
             menu_selector(MyEditorUI::onImgToGD),
@@ -65,19 +94,12 @@ class $modify(MyEditorUI, EditorUI) {
             return;
         }
 
-        m_editButtonBar->m_buttonArray->addObject(btn);
+        // Add button to the existing array
+        buttonArray->addObject(btn);
 
-        auto* gm = GameManager::sharedState();
+        // Rebuild EditButtonBar
+        buttonBar->reloadItems(rows, columns);
 
-        if (!gm) {
-            log::error("Geometrize2GD: GameManager is null");
-            return;
-        }
-
-        auto rows = gm->getIntGameVariable("0049");
-        auto columns = gm->getIntGameVariable("0050");
-
-        m_editButtonBar->reloadItems(rows, columns);
+        log::info("Geometrize2GD: EditButtonBar successfully rebuilt");
     }
 };
-
