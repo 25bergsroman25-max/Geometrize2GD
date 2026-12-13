@@ -1,7 +1,8 @@
-
 #include "../layers/ImportPopup.h"
 
+#include <Geode/Geode.hpp>
 #include <Geode/modify/EditorUI.hpp>
+#include <alphalaneous.editortab_api/API.hpp>
 
 using namespace geode::prelude;
 
@@ -43,40 +44,44 @@ class $modify(MyEditorUI, EditorUI) {
             return false;
         }
 
-        auto* button = this->getSpriteButton(
-            "geometrize2gd.png"_spr,
-            menu_selector(MyEditorUI::onImgToGD),
-            nullptr,
-            0.9f
+        auto editMode =
+            alpha::editor_tabs::getMode(alpha::editor_tabs::Edit);
+
+        if (!editMode) {
+            log::error("Geometrize2GD: Edit mode not found");
+            return true;
+        }
+
+        auto editTab = editMode->getTab("edit");
+
+        if (!editTab) {
+            log::error("Geometrize2GD: Edit tab not found");
+            return true;
+        }
+
+        auto* sprite = "geometrize2gd.png"_spr;
+
+        if (!sprite) {
+            log::error("Geometrize2GD: Sprite not found");
+            return true;
+        }
+
+        auto* button = alpha::editor_tabs::createEditButton(
+            sprite,
+            1,
+            [this](CCMenuItemSpriteExtra*) {
+                this->onImgToGD(nullptr);
+            }
         );
 
         if (!button) {
-            log::error("Geometrize2GD: Failed to create button");
+            log::error("Geometrize2GD: Button creation failed");
             return true;
         }
 
-        auto* menu = CCMenu::create();
+        editTab->getNode()->addItem(button);
 
-        if (!menu) {
-            log::error("Geometrize2GD: Failed to create menu");
-            return true;
-        }
-
-        menu->addChild(button);
-
-        menu->setContentSize({50.f, 50.f});
-        button->setPosition({25.f, 25.f});
-
-        auto winSize = CCDirector::get()->getWinSize();
-
-        menu->setPosition({
-            winSize.width - 50.f,
-            winSize.height / 2.f
-        });
-
-        this->addChild(menu, 100);
-
-        log::info("Geometrize2GD: Button created");
+        log::info("Geometrize2GD: Button added to EDIT tab");
 
         return true;
     }
