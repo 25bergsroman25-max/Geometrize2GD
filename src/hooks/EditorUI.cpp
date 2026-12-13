@@ -70,7 +70,7 @@ class $modify(MyEditorUI, EditorUI) {
         auto winSize = CCDirector::get()->getWinSize();
 
         menu->setPosition({
-            winSize.width - 35.f,
+            winSize.width - 50.f,
             winSize.height / 2.f
         });
 
