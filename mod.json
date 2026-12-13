@@ -1,23 +1,34 @@
+
 {
-	"geode": "6.1.0",
-	"gd": {
-		"win": "2.2091",
-		"android": "2.2091",
-		"mac": "2.2091",
-		"ios": "2.2091"
-	},
-	"version": "v1.1.2",
-	"id": "lawr0ne.geometrize2gd",
-	"name": "Geometrize2GD",
-	"developer": "lawr0ne",
-	"description": "Simple parser from Geometrize format to GD",
-	"links": {"source": "https://github.com/lawr0ne/Geometrize2GD"},
-	"tags": ["editor", "utility", "offline"],
-	"resources": {
-		"spritesheets": {
-			"GeometrizeToGDButton": [
-				"resources/spritesheets/geometrize2gd.png"
-			]
-		}
-	}
+    "geode": "6.1.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091",
+        "mac": "2.2091",
+        "ios": "2.2091"
+    },
+    "version": "v1.1.2",
+    "id": "lawr0ne.geometrize2gd",
+    "name": "Geometrize2GD",
+    "developer": "lawr0ne",
+    "description": "Simple parser from Geometrize format to GD",
+    "links": {
+        "source": "https://github.com/lawr0ne/Geometrize2GD"
+    },
+    "tags": [
+        "editor",
+        "utility",
+        "offline"
+    ],
+    "dependencies": {
+        "alphalaneous.editortab_api": ">=3.0.2"
+    },
+    "resources": {
+        "spritesheets": {
+            "GeometrizeToGDButton": [
+                "resources/spritesheets/geometrize2gd.png"
+            ]
+        }
+    }
 }
+
