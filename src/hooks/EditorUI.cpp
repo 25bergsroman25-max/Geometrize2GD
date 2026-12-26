@@ -1,3 +1,4 @@
+
 #include "../layers/ImportPopup.h"
 
 #include <Geode/Geode.hpp>
@@ -43,21 +44,6 @@ class $modify(MyEditorUI, EditorUI) {
             return false;
         }
 
-        auto editMode =
-            alpha::editor_tabs::getMode(alpha::editor_tabs::Edit);
-
-        if (!editMode) {
-            log::error("Geometrize2GD: Edit mode not found");
-            return true;
-        }
-
-        auto editTab = editMode->getTab("edit");
-
-        if (!editTab) {
-            log::error("Geometrize2GD: Edit tab not found");
-            return true;
-        }
-
         auto* sprite = "geometrize2gd.png"_spr;
 
         if (!sprite) {
@@ -65,12 +51,10 @@ class $modify(MyEditorUI, EditorUI) {
             return true;
         }
 
-        auto* button = alpha::editor_tabs::createEditButton(
+        auto* button = CCMenuItemSpriteExtra::create(
             sprite,
-            1,
-            [this](CCMenuItemSpriteExtra*) {
-                this->onImgToGD(nullptr);
-            }
+            this,
+            menu_selector(MyEditorUI::onImgToGD)
         );
 
         if (!button) {
@@ -78,12 +62,18 @@ class $modify(MyEditorUI, EditorUI) {
             return true;
         }
 
-        editTab->getNode()->addItem(button);
+        auto* menu = CCMenu::create();
+        if (!menu) {
+            return true;
+        }
 
-        log::info("Geometrize2GD: Button added to EDIT tab");
+        menu->addChild(button);
+        menu->setPosition({ 45.f, 30.f });
+        this->addChild(menu);
+
+        log::info("Geometrize2GD: Button added");
 
         return true;
     }
 };
-
 
