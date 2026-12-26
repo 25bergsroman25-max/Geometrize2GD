@@ -69,7 +69,7 @@ auto* button = CCMenuItemSpriteExtra::create(
         }
 
         menu->addChild(button);
-        menu->setPosition({ 50.f, 30.f });
+        menu->setPosition({ 35.f, 30.f });
         this->addChild(menu);
 
         log::info("Geometrize2GD: Button added");
