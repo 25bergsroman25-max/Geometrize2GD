@@ -21,7 +21,6 @@
         "offline"
     ],
     "dependencies": {
-        "alphalaneous.editortab_api": ">=3.0.2"
     },
     "resources": {
         "spritesheets": {
