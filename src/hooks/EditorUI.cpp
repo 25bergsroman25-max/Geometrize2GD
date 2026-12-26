@@ -44,18 +44,20 @@ class $modify(MyEditorUI, EditorUI) {
             return false;
         }
 
-        auto* sprite = "geometrize2gd.png"_spr;
+        auto* sprite = CCSprite::createWithSpriteFrameName(
+    "geometrize2gd.png"_spr
+);
 
-        if (!sprite) {
-            log::error("Geometrize2GD: Sprite not found");
-            return true;
-        }
+if (!sprite) {
+    log::error("Geometrize2GD: Sprite not found");
+    return true;
+}
 
-        auto* button = CCMenuItemSpriteExtra::create(
-            sprite,
-            this,
-            menu_selector(MyEditorUI::onImgToGD)
-        );
+auto* button = CCMenuItemSpriteExtra::create(
+    sprite,
+    this,
+    menu_selector(MyEditorUI::onImgToGD)
+);
 
         if (!button) {
             log::error("Geometrize2GD: Button creation failed");
