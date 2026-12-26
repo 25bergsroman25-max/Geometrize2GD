@@ -2,7 +2,6 @@
 
 #include <Geode/Geode.hpp>
 #include <Geode/modify/EditorUI.hpp>
-#include <alphalaneous.editortab_api/API.hpp>
 
 using namespace geode::prelude;
 
