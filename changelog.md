@@ -1,3 +1,5 @@
+# 1.1.4
+-fixed missing button
 # 1.1.3
 -updated for geode 6.2.0
 # 1.1.2
